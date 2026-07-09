@@ -1,43 +1,48 @@
 /*
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
-  static final FlutterLocalNotificationsPlugin _notifications =
+  static final FlutterLocalNotificationsPlugin notifications =
   FlutterLocalNotificationsPlugin();
 
   static Future<void> init() async {
-    const AndroidInitializationSettings androidSettings =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
+    tz.initializeTimeZones();
 
-    const InitializationSettings settings =
-    InitializationSettings(android: androidSettings);
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    );
 
-    await _notifications.initialize(
+    await notifications.initialize(
       settings: settings,
-      onDidReceiveNotificationResponse: (NotificationResponse response) {
-        // Handle notification tap here (optional)
-      },
     );
   }
 
-  static Future<void> showNotification(String title, String body) async {
-    const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
-      'task_channel',
-      'Task Notifications',
-      channelDescription: 'Channel for task reminders',
-      importance: Importance.max,
-      priority: Priority.high,
-    );
-
-    const NotificationDetails details =
-    NotificationDetails(android: androidDetails);
-
-    await _notifications.show(
-      id: 0,
+  static Future<void> scheduleNotification({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+  }) async {
+    await notifications.zonedSchedule(
+      id: id,
       title: title,
       body: body,
-      notificationDetails: details,
+      scheduledDate: tz.TZDateTime.from(
+        scheduledDate,
+        tz.local,
+      ),
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'task_channel',
+          'Task Notifications',
+          channelDescription: 'Task Reminder Notifications',
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
   }
 }*/
